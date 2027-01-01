@@ -1,0 +1,8 @@
+# بکاپ ماهانه فیش‌ها و فاکتورها، روز اول هر ماه میلادی ساعت ۳ صبح (sudo crontab -u jahizsara -e)
+0 3 1 * * cd /srv/jahizsara && . venv/bin/activate && python manage.py backup_orders >> /var/backups/jahizsara/backup.log 2>&1
+# انتقال به خارج از سرور
+30 3 1 * * rclone copy /var/backups/jahizsara remote:jahizsara-backups --max-age 32d
+# بکاپ کامل دیتابیس (غیرفعال؛ برای بازیابی کالاها و کاربران، علامت # خط زیر را بردارید)
+# 15 3 1 * * pg_dump -U jahizsara jahizsara | gzip | gpg --batch --yes --passphrase-file /srv/jahizsara/.backup_pass -c -o /var/backups/jahizsara/db-$(date +\%F).sql.gz.gpg
+# بکاپ کامل روزانه (دیتابیس و عکس‌ها)
+0 4 * * * cd /srv/jahizsara && venv/bin/python manage.py full_backup >> /var/backups/jahizsara/backup.log 2>&1
