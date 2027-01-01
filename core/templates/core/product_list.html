@@ -1,0 +1,42 @@
+{% extends "core/base.html" %}
+{% block title %}قیمت و خرید {{ category.name }}{% if products.number > 1 %}، صفحه {{ products.number }}{% endif %} | {{ shop.shop_name }}{% endblock %}
+{% block description %}خرید {{ category.name }} از {{ shop.shop_name }} با قیمت مناسب و ارسال سراسری{% if products.number > 1 %}، صفحه {{ products.number }}{% endif %}{% endblock %}
+{% block robots %}{% if not products.paginator.count and not f %}<meta name="robots" content="noindex, follow">{% endif %}{% endblock %}
+{% block og_title %}{{ category.name }} | {{ shop.shop_name }}{% endblock %}
+{% block og_description %}خرید {{ category.name }} از {{ shop.shop_name }} با قیمت مناسب و ارسال سراسری{% endblock %}
+{% block keywords %}{{ category.name }}، لوازم خانگی، جهیزیه، {{ shop.shop_name }}{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{% url 'home' %}">خانه</a> ‹ {{ category.name }}</p>
+<h1 class="page-title">{{ category.name }}</h1>
+<details class="filters" {% if f %}open{% endif %}>
+  <summary>فیلتر کالاها</summary>
+  <form method="get">
+    <input type="hidden" name="sort" value="{{ sort }}">
+    {% if brands %}<label>برند <select name="brand"><option value="">همه</option>{% for b in brands %}<option {% if f.brand == b %}selected{% endif %}>{{ b }}</option>{% endfor %}</select></label>{% endif %}
+    <label>از قیمت (تومان) <input name="min" inputmode="numeric" value="{{ f.min|default_if_none:'' }}"></label>
+    <label>تا قیمت (تومان) <input name="max" inputmode="numeric" value="{{ f.max|default_if_none:'' }}"></label>
+    <label><input type="checkbox" name="stock" value="1" {% if f.stock %}checked{% endif %}> فقط موجودها</label>
+    <button class="btn-small" type="submit">اعمال فیلتر</button>
+    {% if f %}<a href="{{ request.path }}">حذف فیلترها</a>{% endif %}
+  </form>
+</details>
+<nav class="sorts" aria-label="مرتب‌سازی">
+  <a href="?sort=new{% if filters %}&amp;{{ filters }}{% endif %}" {% if sort == "new" %}aria-current="true"{% endif %}>جدیدترین</a>
+  <a href="?sort=cheap{% if filters %}&amp;{{ filters }}{% endif %}" {% if sort == "cheap" %}aria-current="true"{% endif %}>ارزان‌ترین</a>
+  <a href="?sort=expensive{% if filters %}&amp;{{ filters }}{% endif %}" {% if sort == "expensive" %}aria-current="true"{% endif %}>گران‌ترین</a>
+</nav>
+<section class="grid">
+  <h2 class="sr-only">کالاهای {{ category.name }}</h2>
+  {% for product in products %}{% include "core/_product_card.html" %}{% empty %}<p class="empty">{% if f %}کالایی با این فیلترها پیدا نشد.{% else %}کالایی در این دسته نیست.{% endif %}</p>{% endfor %}
+</section>
+{% if products.has_other_pages %}
+<nav class="pager" aria-label="صفحه‌ها">
+  {% if products.has_previous %}<a href="?sort={{ sort }}&amp;page={{ products.previous_page_number }}{% if filters %}&amp;{{ filters }}{% endif %}" rel="prev">صفحه قبل</a>{% endif %}
+  <span>صفحه {{ products.number }} از {{ products.paginator.num_pages }}</span>
+  {% if products.has_next %}<a href="?{% if sort != 'new' %}sort={{ sort }}&amp;{% endif %}page={{ products.next_page_number }}{% if filters %}&amp;{{ filters }}{% endif %}" rel="next">صفحه بعد</a>{% endif %}
+</nav>
+{% endif %}
+<nav class="panel" aria-label="دسته‌های دیگر"><h2>دسته‌های دیگر</h2>
+  {% for c in menu_categories %}{% if c.pk != category.pk %}<p><a href="{% url 'category' c.slug %}">خرید {{ c.name }}</a></p>{% endif %}{% endfor %}
+</nav>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "core/base.html" %}
+{% block title %}سبد خرید · {{ shop.shop_name }}{% endblock %}
+{% block content %}
+<ol class="steps cart-steps" aria-label="مراحل خرید"><li class="now">سبد خرید</li><li>آدرس و پرداخت</li><li>فاکتور</li></ol>
+<div class="cart-intro"><div><span class="section-kicker">انتخاب‌های شما</span><h1 class="page-title">سبد خرید</h1><p>تعداد کالاها را بررسی کن و برای ثبت سفارش ادامه بده.</p></div><span class="cart-intro-icon" aria-hidden="true">🛍️</span></div>
+{% if items %}
+<div class="cart-layout cart-layout-modern">
+  <div class="table-wrap cart-table-wrap">
+    <table class="table">
+      <thead><tr><th scope="col">کالا</th><th scope="col">قیمت واحد</th><th scope="col">تعداد</th><th scope="col">جمع</th><th scope="col"><span class="sr-only">حذف</span></th></tr></thead>
+      <tbody>
+      {% for item in items %}
+        <tr>
+          <td class="cart-item-name" data-label="کالا"><a href="{% url 'product_detail' item.product.slug %}">{{ item.product.name }}</a></td>
+          <td data-label="قیمت واحد"><span class="price">{% include "core/_price.html" with product=item.product %}</span></td>
+          <td data-label="تعداد">
+            <form method="post" action="{% url 'cart_update' item.pk %}" class="inline cart-quantity-form">{% csrf_token %}
+              <input type="number" name="quantity" value="{{ item.quantity }}" min="0" max="20" class="qty" aria-label="تعداد">
+              <button class="btn-small" type="submit">ثبت</button>
+            </form>
+          </td>
+          <td data-label="جمع"><strong class="cart-line-total">{{ item.line_total|floatformat:"0g" }} تومان</strong></td>
+          <td data-label="عملیات">
+            <form method="post" action="{% url 'cart_remove' item.pk %}" class="inline">{% csrf_token %}
+              <button class="btn-danger" type="submit">حذف</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <aside class="summary cart-summary">
+    <div class="summary-heading"><span>خلاصه سفارش</span><span aria-hidden="true">✦</span></div>
+    <p><span>جمع کالاها</span><span>{{ subtotal|floatformat:"0g" }} تومان</span></p>
+    <p><span>هزینه ارسال</span><span>{% if shipping %}{{ shipping|floatformat:"0g" }} تومان{% else %}رایگان{% endif %}</span></p>
+    {% if set_off %}<p><span>تخفیف پکیج {{ set_names }}</span><span>{{ set_off|floatformat:"0g" }}− تومان</span></p>{% endif %}
+    <p class="total"><span>قابل پرداخت</span><strong>{{ payable|floatformat:"0g" }} تومان</strong></p>
+    <a class="btn accent btn-block cart-checkout" href="{% url 'checkout' %}">ادامه و ثبت سفارش <span aria-hidden="true">←</span></a>
+    <p class="cart-secure-note"><span aria-hidden="true">🔒</span> پرداخت در مرحله بعد انجام می‌شود.</p>
+  </aside>
+</div>
+{% else %}
+  <div class="empty cart-empty">
+    <span class="cart-empty-icon" aria-hidden="true">🛍️</span><h2>سبد خریدت هنوز خالیه</h2><p>می‌توانی از بین محصولات فروشگاه، انتخابت را شروع کنی.</p>
+    <a class="btn" href="{% url 'home' %}">شروع خرید</a>
+  </div>
+{% endif %}
+{% endblock %}

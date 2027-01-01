@@ -1,0 +1,7 @@
+{% extends "admin/base.html" %}
+{% load static %}
+{% block title %}{{ title }} | {{ site_title }}{% endblock %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'core/css/admin.css' %}">{% endblock %}
+{% block branding %}<div id="site-name"><a href="{% url 'admin:index' %}"><img src="{% static 'core/img/icon.svg' %}" alt="" width="32" height="32"> {{ site_header }}</a></div>{% endblock %}
+{% block welcome-msg %}خوش آمدید، <strong>{{ user.first_name|default:"مدیر" }}</strong>.{% endblock %}
+{% block userlinks %}<a href="{% url 'admin:core_product_import' %}">📥 ورود کالا از اکسل</a> / <a href="{% url 'admin_guide' %}">📘 آموزش</a> / {{ block.super }}{% endblock %}

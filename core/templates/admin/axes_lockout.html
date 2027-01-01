@@ -1,0 +1,15 @@
+{% extends "admin/base_site.html" %}
+{% block title %}قفل موقت ورود{% endblock %}
+{% block content %}
+<div style="max-width:32rem;margin:2rem auto;padding:1.5rem;background:#fff3cd;border:1px solid #ffc107;border-radius:8px;direction:rtl;text-align:right">
+  <h1 style="margin-top:0;color:#856404">ورود موقتاً قفل شد</h1>
+  <p>به‌خاطر چند تلاش ناموفق، ورود از این دستگاه/آدرس برای حدود یک ساعت محدود شده است.</p>
+  <p>اگر رمز را درست وارد می‌کنید ولی باز هم قفل می‌شوید:</p>
+  <ul>
+    <li>یک ساعت صبر کنید، یا</li>
+    <li>از روی سرور دستور زیر را بزنید تا قفل برداشته شود:</li>
+  </ul>
+  <pre style="background:#f8f9fa;padding:0.75rem;border-radius:4px;direction:ltr;text-align:left">python manage.py axes_reset</pre>
+  <p style="margin-bottom:0"><a href="{{ request.path }}">بازگشت به صفحه ورود</a></p>
+</div>
+{% endblock %}

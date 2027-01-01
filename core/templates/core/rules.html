@@ -1,0 +1,9 @@
+{% extends "core/base.html" %}
+{% block title %}قوانین خرید و ارسال لوازم خانگی | {{ shop.shop_name }}{% endblock %}
+{% block description %}شرایط خرید و ارسال کالا در {{ shop.shop_name }}.{% endblock %}
+{% block content %}
+<h1 class="page-title">قوانین خرید و ارسال</h1>
+<section class="panel"><h2>قوانین خرید</h2><div>{{ settings_obj.purchase_rules|linebreaksbr|default:"به‌زودی" }}</div></section>
+<section class="panel"><h2>قوانین ارسال</h2><div>{{ settings_obj.shipping_rules|linebreaksbr|default:"به‌زودی" }}</div></section>
+<p><a href="{% url 'contact' %}">سؤال درباره خرید و ارسال</a></p>
+{% endblock %}

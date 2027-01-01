@@ -1,0 +1,16 @@
+{% extends "admin/base_site.html" %}
+{% load shop %}
+{% block content %}
+<h1>گزارش فروش</h1>
+<p>مبنای محاسبه: سفارش‌های پرداخت‌شده، بر اساس زمان ثبت سفارش. ارقام به تومان هستند.</p>
+<div class="stats">
+  <div class="stat"><b>{{ daily|floatformat:"0g" }}</b>فروش امروز ({{ today }})</div>
+  <div class="stat"><b>{{ monthly|floatformat:"0g" }}</b>فروش ماه جاری</div>
+  <div class="stat"><b>{{ yearly|floatformat:"0g" }}</b>فروش سال جاری</div>
+</div>
+<p><a href="?format=xlsx">دریافت اکسل سفارش‌های پرداخت‌شده</a></p>
+<h2>آخرین سفارش‌های پرداخت‌شده</h2>
+<table style="width:100%"><thead><tr><th>شماره</th><th>مبلغ</th><th>وضعیت</th><th>تاریخ</th></tr></thead><tbody>
+{% for order in recent %}<tr><td><a href="{% url 'admin:core_order_change' order.pk %}">{{ order.number }}</a></td><td>{{ order.total|floatformat:"0g" }}</td><td>{{ order.get_status_display }}</td><td>{{ order.created_at|jalali }}</td></tr>{% empty %}<tr><td colspan="4">داده‌ای وجود ندارد.</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

@@ -1,0 +1,15 @@
+<a class="card product-card" href="{% url 'product_detail' product.slug %}" aria-label="مشاهده {{ product.name }}">
+  <div class="card-img">
+    {% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy" decoding="async" width="400" height="400">{% else %}<span class="placeholder" aria-hidden="true">🏠</span>{% endif %}
+    {% if not product.in_stock %}<span class="ribbon">ناموجود</span>{% elif product.discount_percent %}<span class="product-card-discount">{{ product.discount_percent }}٪ تخفیف</span>{% else %}<span class="product-card-mark">انتخاب ندافیان</span>{% endif %}
+    <span class="product-card-zoom" aria-hidden="true">↗</span>
+  </div>
+  <div class="product-card-content">
+    <h3>{{ product.name }}</h3>
+    <div class="card-foot">
+      <span class="price">{% include "core/_price.html" %}</span>
+      {% if product.in_stock %}<span class="stock ok">موجود</span>{% else %}<span class="stock no">ناموجود</span>{% endif %}
+    </div>
+    <span class="card-cta">مشاهده جزئیات <span aria-hidden="true">←</span></span>
+  </div>
+</a>

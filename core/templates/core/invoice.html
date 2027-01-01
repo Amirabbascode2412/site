@@ -1,0 +1,135 @@
+{% load static shop %}
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فاکتور فروش {{ invoice.number }}</title>
+<link rel="stylesheet" href="{% static 'core/css/invoice.css' %}">
+
+</head>
+<body>
+<main class="invoice">
+  <div class="accent"></div>
+  <div class="inner">
+    <header class="header">
+      <div class="brand">
+        <img class="logo" width="56" height="56"
+             src="{% static 'core/img/icon.svg' %}"
+             alt="لوگوی فروشگاه">
+        <div>
+          <p class="brand-name">{{ snapshot.seller.name|default:shop.shop_name }}</p>
+          <p class="brand-caption">
+            {% if snapshot.seller.phone or shop.phone %}تلفن: {{ snapshot.seller.phone|default:shop.phone }}{% endif %}
+            {% if snapshot.seller.address or shop.address %}<br>{{ snapshot.seller.address|default:shop.address }}{% endif %}
+          </p>
+        </div>
+      </div>
+      <div class="titlebox">
+        <h1>فاکتور فروش</h1>
+        <span class="badge">نسخه خریدار</span>
+      </div>
+    </header>
+
+    <section class="meta" aria-label="مشخصات فاکتور">
+      <div class="meta-item">
+        <span class="meta-label">شماره فاکتور:</span>
+        <span class="meta-value">{{ invoice.number }}</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">شماره سفارش:</span>
+        <span class="meta-value">{{ snapshot.order_number }}</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">تاریخ صدور:</span>
+        <span class="meta-value">{{ invoice.issued_at|jalali:"date" }}</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">ساعت:</span>
+        <span class="meta-value">{{ invoice.issued_at|jalali:"time" }}</span>
+      </div>
+    </section>
+
+    <section class="parties">
+      <div class="party">
+        <h2><span class="dot"></span> مشخصات خریدار</h2>
+        <div class="party-name">{{ snapshot.buyer.name|default:"ثبت نشده" }}</div>
+        <p><b>شماره تماس:</b> {{ snapshot.buyer.phone|default:"ثبت نشده" }}</p>
+        <p><b>نشانی:</b>
+          {{ snapshot.buyer.province }}، {{ snapshot.buyer.city }}،
+          {{ snapshot.buyer.street }}، پلاک {{ snapshot.buyer.plate }}
+        </p>
+        {% if snapshot.buyer.postal_code %}
+        <p><b>کد پستی:</b> {{ snapshot.buyer.postal_code }}</p>
+        {% endif %}
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2>جزئیات کالاهای خریداری‌شده</h2>
+        <span>{{ items|length }} قلم کالا</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="num">ردیف</th>
+              <th>شرح کالا</th>
+              <th class="num">قیمت واحد (تومان)</th>
+              <th class="num">تعداد</th>
+              <th class="num">جمع (تومان)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in items %}
+            <tr>
+              <td class="num">{{ forloop.counter }}</td>
+              <td class="product">{{ item.name }}</td>
+              <td class="num">{{ item.unit_price_toman|floatformat:"0g" }}</td>
+              <td class="num">{{ item.quantity }}</td>
+              <td class="num"><strong>{{ item.line_total_toman|floatformat:"0g" }}</strong></td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="5" class="num">کالایی برای نمایش ثبت نشده است.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="summary">
+      <div class="sumrow">
+        <span>جمع کالاها</span>
+        <strong>{{ snapshot.items_total_toman|floatformat:"0g" }} تومان</strong>
+      </div>
+      {% if snapshot.discount_toman %}
+      <div class="sumrow">
+        <span>تخفیف</span>
+        <strong>{{ snapshot.discount_toman|floatformat:"0g" }} تومان</strong>
+      </div>
+      {% endif %}
+      <div class="sumrow">
+        <span>هزینه ارسال</span>
+        <strong>{{ snapshot.shipping_toman|floatformat:"0g" }} تومان</strong>
+      </div>
+      <div class="sumrow final">
+        <span>مبلغ قابل پرداخت</span>
+        <strong>{{ snapshot.grand_total_toman|floatformat:"0g" }} تومان</strong>
+      </div>
+    </section>
+
+    <div class="note">
+      برای پیگیری سفارش، شماره فاکتور و شماره سفارش را نزد خود نگهداری کنید.
+    </div>
+
+    <div class="actions">
+      <button class="print" type="button" id="print-invoice">چاپ فاکتور / ذخیره PDF</button>
+    </div>
+  </div>
+</main>
+<script src="{% static 'core/js/invoice.js' %}" defer></script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+{% extends "core/base.html" %}
+{% block title %}جستجو{% if query %}: {{ query }}{% endif %} · {{ shop.shop_name }}{% endblock %}
+{% block content %}
+<h1 class="page-title">جستجوی کالا</h1>
+
+<form class="search-page" action="{% url 'search' %}" method="get" role="search">
+  <input type="search" name="q" value="{{ query }}" maxlength="100" autofocus
+         placeholder="نام کالا، هشتگ یا کلمه‌ای از توضیحات؛ مثلاً #یخچال یا سفید" aria-label="جستجو">
+  <button class="btn" type="submit">جستجو</button>
+</form>
+<p class="search-tip muted">می‌توانید چند کلمه را با هم بنویسید، مثلاً «یخچال سفید». با # هم می‌توانید هشتگ را جستجو کنید.</p>
+
+{% if query %}
+  {% if total %}
+    <p class="result-count">{{ total }} کالا برای «{{ query }}» پیدا شد.</p>
+    {% if approximate %}
+      <p class="notice">نتیجه‌ای با همه کلمه‌های جستجو پیدا نشد؛ کالاهایی که بخشی از کلمه‌ها را دارند نشان داده می‌شوند.</p>
+    {% endif %}
+    <section class="grid">
+      {% for product in page %}{% include "core/_product_card.html" %}{% endfor %}
+    </section>
+    {% if page.has_other_pages %}
+      <nav class="pager" aria-label="صفحه‌بندی">
+        {% if page.has_previous %}<a class="btn-small" href="?q={{ query|urlencode }}&page={{ page.previous_page_number }}">قبلی</a>{% endif %}
+        <span class="muted">صفحه {{ page.number }} از {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a class="btn-small" href="?q={{ query|urlencode }}&page={{ page.next_page_number }}">بعدی</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="empty">
+      <p>کالایی برای «{{ query }}» پیدا نشد.</p>
+      {% if suggestion %}
+        <p>منظورتان این بود؟ <a class="btn-small" href="?q={{ suggestion|urlencode }}">{{ suggestion }}</a></p>
+      {% endif %}
+      <p class="muted">املای کلمه را بررسی کنید یا کلمه کلی‌تری را جستجو کنید.</p>
+      <a class="btn" href="{% url 'home' %}">مشاهده همه کالاها</a>
+      <p>برای پرس‌وجو می‌توانید به <a href="{% url 'contact' %}"><strong>پشتیبانی پیام دهید</strong></a> و منتظر پاسخ‌گویی باشید.</p>
+    </div>
+  {% endif %}
+{% else %}
+  <div class="empty"><p>نام کالا یا هشتگ مورد نظر خود را در کادر بالا بنویسید.</p></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "core/base.html" %}
+{% load static shop %}
+{% block title %}پیگیری سفارش {{ order.number }} · {{ shop.shop_name }}{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{% static 'core/css/order_tracking.css' %}">
+
+{% endblock %}
+{% block content %}
+<div class="tracking-page">
+  <header class="tracking-hero">
+    <div class="tracking-hero-top">
+      <div><p class="tracking-kicker">پیگیری و جزئیات خرید</p><h1>وضعیت سفارش شما</h1><div class="tracking-number">{{ order.number }}</div></div>
+      <span class="tracking-status-pill">{{ order.get_status_display }}</span>
+    </div>
+    <div class="tracking-meta"><span><b>تاریخ ثبت:</b>{{ order.created_at|jalali }}</span><span><b>مبلغ سفارش:</b>{{ order.total|floatformat:"0g" }} تومان</span></div>
+  </header>
+
+  <section class="tracking-card">
+    <h2>مراحل آماده‌سازی و ارسال</h2><p class="tracking-muted">با تغییر وضعیت سفارش، این مراحل به‌روزرسانی می‌شوند.</p>
+    {% if order.status == 'cancelled' %}
+      <div class="tracking-cancelled">این سفارش لغو شده است. برای اطلاعات بیشتر، تاریخچه وضعیت یا پشتیبانی را بررسی کنید.</div>
+    {% else %}
+      <div class="tracking-steps">
+        {% for step in tracking_steps %}
+        <div class="tracking-step {% if step.done %}done{% endif %} {% if step.current %}current{% endif %}">
+          <div class="step-icon">{% if step.done %}✓{% else %}{{ step.number }}{% endif %}</div>
+          <div class="step-label">{{ step.label }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
+
+  <div class="tracking-columns">
+    <section class="tracking-card">
+      <h2>تاریخچه سفارش</h2><p class="tracking-muted">تمام تغییرات ثبت‌شده برای این سفارش</p>
+      {% if history %}<ul class="history-list">
+        {% for item in history %}<li class="history-item"><span class="history-title">{{ item.get_new_status_display }}</span><time class="history-date">{{ item.created_at|jalali }}</time>{% if item.note %}<p class="history-note">{{ item.note }}</p>{% endif %}</li>{% endfor %}
+      </ul>{% else %}<div class="empty-state">هنوز تغییری برای وضعیت سفارش ثبت نشده است.</div>{% endif %}
+    </section>
+
+    <section class="tracking-card">
+      <h2>درخواست مرجوعی و پشتیبانی</h2><p class="tracking-muted">درخواست‌ها و پاسخ فروشگاه را از همین بخش دنبال کنید.</p>
+      {% for item in requests %}
+        <article class="request-card"><div class="request-top"><strong>{{ item.get_kind_display }} · {{ item.subject }}</strong><span class="request-badge">{{ item.get_status_display }}</span></div><p>کد پیگیری: #{{ item.pk }} · {{ item.created_at|jalali }}</p><p>{{ item.description }}</p>{% if item.admin_response %}<div class="request-response"><strong>پاسخ فروشگاه:</strong><br>{{ item.admin_response|linebreaksbr }}</div>{% endif %}</article>
+      {% empty %}<div class="empty-state">هنوز درخواست پشتیبانی برای این سفارش ثبت نشده است.</div>{% endfor %}
+
+      {% if form_error %}<div class="tracking-error" role="alert">{{ form_error }}</div>{% endif %}
+      {% if can_complain %}
+      <form class="tracking-form" method="post" action="{% url 'order_tracking' order.number %}" accept-charset="utf-8">
+        {% csrf_token %}
+        <label for="kind">نوع درخواست</label>
+        <select id="kind" name="kind" required>
+          {% if can_return %}<option value="return" {% if form_values.kind == 'return' %}selected{% endif %}>درخواست مرجوعی</option>{% endif %}
+          <option value="complaint" {% if form_values.kind == 'complaint' or not can_return %}selected{% endif %}>ثبت شکایت / پشتیبانی</option>
+        </select>
+        <label for="subject">موضوع درخواست</label>
+        <input id="subject" name="subject" type="text" maxlength="160" minlength="2" value="{{ form_values.subject|default:'' }}" placeholder="مثلاً درخواست بررسی سفارش" autocomplete="off" required>
+        <label for="description">توضیحات درخواست</label>
+        <textarea id="description" name="description" minlength="5" maxlength="3000" placeholder="شرح درخواست خود را کامل بنویسید..." required>{{ form_values.description|default:'' }}</textarea>
+        <div class="btn-row">
+          <button class="tracking-submit" type="submit">ثبت درخواست</button>
+        </div>
+        <p class="tracking-help">بعد از ثبت، درخواست شما در همین صفحه نمایش داده می‌شود و می‌توانید پاسخ فروشگاه را پیگیری کنید. از ارسال چندباره درخواست مشابه خودداری کنید.</p>
+      </form>
+      {% else %}<p class="tracking-help">این سفارش لغو شده است؛ امکان ثبت درخواست جدید وجود ندارد. برای پیگیری با پشتیبانی فروشگاه تماس بگیرید.</p>{% endif %}
+    </section>
+  </div>
+  <a class="tracking-back" href="{% url 'account' %}">← بازگشت به حساب کاربری</a>
+</div>
+{% endblock %}

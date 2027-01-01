@@ -1,0 +1,30 @@
+{% extends "admin/index.html" %}
+{% load shop %}
+{% block content %}
+{% dashboard as d %}
+<div class="dash">
+  <div class="stats">
+    <a class="stat" href="{% url 'admin:core_order_changelist' %}"><b>{{ d.sales|floatformat:"0g" }}</b>فروش کل (تومان)</a>
+    <a class="stat" href="{% url 'admin:core_order_changelist' %}"><b>{{ d.to_ship }}</b>سفارش آماده ارسال</a>
+    <a class="stat" href="{% url 'admin:core_comment_changelist' %}?is_approved__exact=0"><b>{{ d.comments }}</b>نظر در انتظار تأیید</a>
+    <a class="stat" href="{% url 'admin:core_supportmessage_changelist' %}?is_answered__exact=0"><b>{{ d.messages }}</b>پیام بی‌پاسخ</a>
+    <a class="stat" href="{% url 'admin:core_product_changelist' %}?in_stock__exact=0"><b>{{ d.out }}</b>کالای ناموجود</a>
+  </div>
+  <p class="quick">
+    <a href="{% url 'admin:core_product_add' %}">➕ کالای جدید</a>
+    <a href="{% url 'admin:core_product_import' %}">📥 ورود کالا از اکسل</a>
+    <a href="{% url 'admin:core_category_add' %}">🗂 دسته جدید</a>
+    <a href="{% url 'admin:core_sitesettings_changelist' %}">⚙️ تنظیمات فروشگاه</a>
+    <a href="{% url 'admin:core_discountcode_add' %}">🏷 کد تخفیف جدید</a>
+    <a href="{% url 'admin:order_sales_report' %}">📊 گزارش فروش</a>
+    <a href="{% url 'admin_guide' %}">📘 آموزش پنل</a>
+    <a href="{% url 'home' %}" target="_blank">🛍 دیدن سایت</a>
+  </p>
+  <div class="module"><table style="width:100%">
+    <caption>آخرین سفارش‌ها</caption>
+    {% for o in d.recent %}<tr><td><a href="{% url 'admin:core_order_change' o.pk %}">{{ o.number }}</a></td><td>{{ o.total|floatformat:"0g" }} تومان</td><td>{{ o.get_status_display }}</td><td>{{ o.created_at|jalali }}</td></tr>
+    {% empty %}<tr><td>هنوز سفارشی ثبت نشده است.</td></tr>{% endfor %}
+  </table></div>
+</div>
+{{ block.super }}
+{% endblock %}

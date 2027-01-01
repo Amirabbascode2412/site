@@ -1,0 +1,90 @@
+{% extends "core/base.html" %}
+{% load shop %}
+{% block title %}حساب کاربری · {{ shop.shop_name }}{% endblock %}
+{% block content %}
+<h1 class="page-title">حساب من</h1>
+<div class="account-grid">
+  <aside>
+    <section class="panel">
+      <div class="welcome">
+        <span class="avatar">{{ user.first_name|slice:":1" }}</span>
+        <div><strong>{{ user.full_name }}</strong><div class="muted">{{ user.phone }}</div></div>
+      </div>
+    </section>
+    <section class="panel">
+      <h2>آدرس‌ها</h2>
+      {% if not user.profile_complete %}
+        <p class="notice">پروفایل شما کامل نیست. برای ثبت سفارش، آدرس خود را اضافه کنید.</p>
+      {% endif %}
+      <ul class="addr-list">{% for a in addresses %}<li>{{ a }}<br><span class="muted">کد پستی {{ a.postal_code }}</span></li>{% empty %}<li class="muted">آدرسی ثبت نشده است.</li>{% endfor %}</ul>
+      <p><a class="btn-small" href="{% url 'complete_profile' %}">{% if user.profile_complete %}افزودن آدرس{% else %}تکمیل پروفایل{% endif %}</a></p>
+    </section>
+    <section class="panel danger-zone">
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn-small btn-block" type="submit">خروج از حساب</button></form>
+      <form method="post" action="{% url 'delete_account' %}" data-confirm="حساب شما حذف می‌شود. ادامه می‌دهید؟">{% csrf_token %}
+        <button class="btn-danger btn-block" type="submit">حذف حساب</button>
+      </form>
+      <p class="muted">با حذف حساب، اطلاعات شخصی پاک می‌شود، اما سفارش‌ها و فاکتورها طبق قوانین مالی نگه داشته می‌شوند.</p>
+    </section>
+  </aside>
+  <div>
+  <section class="panel">
+    <h2>سبد خرید من</h2>
+    {% if cart_items %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>کالا</th><th>قیمت واحد</th><th>تعداد</th><th>جمع</th></tr></thead>
+        <tbody>
+        {% for item in cart_items %}
+          <tr>
+            <td class="cart-item-name"><a href="{% url 'product_detail' item.product.slug %}">{{ item.product.name }}</a></td>
+            <td class="price">{% include "core/_price.html" with product=item.product %}</td>
+            <td>{{ item.quantity }}</td>
+            <td>{{ item.line_total|floatformat:"0g" }} تومان</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p><strong>جمع کالاها: {{ cart_subtotal|floatformat:"0g" }} تومان</strong></p>
+    <p><a class="btn-small" href="{% url 'cart' %}">ویرایش سبد و ادامه خرید</a></p>
+    {% else %}
+      <p class="muted">سبد خرید شما خالی است.</p>
+    {% endif %}
+  </section>
+  <section class="panel">
+    <h2>سفارش‌ها و فاکتورها</h2>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>شماره سفارش</th><th>مبلغ</th><th>وضعیت</th><th></th></tr></thead>
+        <tbody>
+        {% for order in orders %}
+          <tr>
+            <td>{{ order.number }}</td>
+            <td>{{ order.total|floatformat:"0g" }} تومان</td>
+            <td>{{ order.get_status_display }}</td>
+            <td><a href="{% url 'order_tracking' order.number %}">پیگیری</a> {% if order.invoice %}· <a href="{% url 'invoice' order.number %}">فاکتور</a>{% endif %}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="muted">هنوز سفارشی ثبت نکرده‌اید.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="panel" id="my-messages">
+    <h2>پیام‌های من</h2>
+    {% for message in support_messages %}
+      <article class="ticket">
+        <p><strong>{{ message.subject }}</strong> <small class="muted">{{ message.created_at|jalali }} — {% if message.reply %}پاسخ داده شده{% else %}در انتظار پاسخ{% endif %}</small></p>
+        <p>{{ message.body|linebreaksbr }}</p>
+        {% if message.reply %}<div class="ticket-reply"><strong>پاسخ پشتیبانی:</strong><br>{{ message.reply|linebreaksbr }}</div>{% endif %}
+      </article>
+    {% empty %}
+      <p class="muted">هنوز پیامی نفرستاده‌اید.</p>
+    {% endfor %}
+    <p><a class="btn-small" href="{% url 'contact' %}">ارسال پیام جدید</a></p>
+  </section>
+  </div>
+</div>
+{% endblock %}

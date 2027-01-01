@@ -1,0 +1,88 @@
+{% extends "core/base.html" %}
+{% block title %}قیمت و خرید {{ product.name }} | {{ shop.shop_name }}{% endblock %}
+{% block description %}{% if product.description %}{{ product.description|truncatechars:155 }}{% else %}خرید {{ product.name }} از {{ shop.shop_name }}{% endif %}{% endblock %}
+{% block keywords %}{{ product.name }}{% if product.brand %}، {{ product.brand }}{% endif %}، {{ product.category.name }}، لوازم خانگی، جهیزیه{% endblock %}
+{% block og_type %}product{% endblock %}
+{% block og_title %}{{ product.name }} | {{ shop.shop_name }}{% endblock %}
+{% block og_description %}{% if product.description %}{{ product.description|truncatechars:155 }}{% else %}{{ product.name }} — {{ product.final_price|floatformat:"0g" }} تومان{% endif %}{% endblock %}
+{% block twitter_title %}{{ product.name }}{% endblock %}
+{% block twitter_description %}{{ product.final_price|floatformat:"0g" }} تومان · {% if product.in_stock %}موجود{% else %}ناموجود{% endif %}{% endblock %}
+{% block head_extra %}
+{% if product.image %}
+<meta property="og:image" content="{{ site_url }}{{ product.image.url }}">
+<meta name="twitter:image" content="{{ site_url }}{{ product.image.url }}">
+{% endif %}
+<meta property="product:price:amount" content="{{ product.final_price }}">
+<meta property="product:price:currency" content="IRR">
+<script type="application/ld+json">{{ json_ld }}</script>
+<script type="application/ld+json">{{ breadcrumb_ld }}</script>
+{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="مسیر صفحه"><a href="{% url 'home' %}">خانه</a><span aria-hidden="true">/</span><a href="{% url 'category' product.category.slug %}">{{ product.category.name }}</a><span aria-hidden="true">/</span><span aria-current="page">{{ product.name }}</span></nav>
+<article class="product product-detail">
+  <div>
+    <div class="product-gallery"><div class="main-photo">
+      {% if product.image %}<img id="main-photo-img" fetchpriority="high" src="{{ product.image.url }}" alt="{{ product.name }}">{% else %}<span class="placeholder">🏠</span>{% endif %}
+    </div>
+    {% if product.images.all %}
+    <div class="thumbs">
+      {% if product.image %}<button type="button" class="active" aria-pressed="true" data-thumb="{{ product.image.url }}"><img src="{{ product.image.url }}" alt="{{ product.name }}"></button>{% endif %}
+      {% for img in product.images.all %}
+        <button type="button" aria-pressed="false" data-thumb="{{ img.image.url }}"><img src="{{ img.image.url }}" alt="{{ product.name }}، تصویر {{ forloop.counter }}" loading="lazy"></button>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div></div>
+  <div class="product-info">
+    <div class="product-detail-heading"><span class="product-category-label">{{ product.category.name }}</span><h1>{{ product.name }}</h1></div>
+    <p class="price product-detail-price">{% include "core/_price.html" %}</p>
+    <div class="buy">
+      <div class="buy-heading"><span class="buy-heading-icon" aria-hidden="true">✦</span><div><strong>آماده‌ای انتخابش کنی؟</strong><small>جزئیات سفارش را قبل از پرداخت بررسی می‌کنی.</small></div></div>
+      {% if product.in_stock %}
+        <p><span class="stock ok">موجود در انبار</span></p>
+        {% if user.is_authenticated %}
+          <form method="post" action="{% url 'cart_add' product.pk %}">{% csrf_token %}
+            <button class="btn accent btn-block" type="submit">🛒 افزودن به سبد خرید</button>
+          </form>
+        {% else %}
+          <a class="btn btn-block" href="{% url 'login' %}?next={{ request.path|urlencode }}">برای خرید وارد شوید</a>
+        {% endif %}
+      {% else %}
+        <p><span class="stock no">ناموجود</span></p>
+        <p class="muted">با اطلاع از موجود شدن کالا، از طریق صفحه ارتباط با ما پیام دهید.</p>
+      {% endif %}
+    </div>
+    <ul class="assurance product-assurance"><li><span aria-hidden="true">🚚</span><span>ارسال به سراسر کشور</span></li><li><span aria-hidden="true">🔒</span><span>پرداخت امن آنلاین</span></li><li><span aria-hidden="true">🧾</span><span>فاکتور خرید</span></li><li><span aria-hidden="true">💬</span><a href="{% url 'contact' %}">پرسش از پشتیبانی</a></li></ul>
+    {% if product.spec_rows %}
+    <h2 class="detail-subtitle">مشخصات کالا</h2>
+    <table class="table specs">{% for key, value in product.spec_rows %}<tr><th scope="row">{{ key }}</th><td>{{ value }}</td></tr>{% endfor %}</table>
+    {% endif %}
+    <h2 class="detail-subtitle">درباره این محصول</h2>
+    <div class="description product-description">{{ product.description|linebreaksbr }}</div>
+  </div>
+</article>
+
+{% if related %}
+<section>
+  <div class="section-title section-heading"><div><span class="section-kicker">شاید این‌ها را هم بپسندی</span><h2>کالاهای مشابه</h2></div><a href="{% url 'category' product.category.slug %}">همه کالاهای {{ product.category.name }}</a></div>
+  <div class="grid">{% for item in related %}{% include "core/_product_card.html" with product=item %}{% endfor %}</div>
+</section>
+{% endif %}
+
+<section class="comments">
+  <h2>نظرات کاربران</h2>
+  {% for c in comments %}
+    <div class="comment"><strong>{{ c.user.full_name|default:"کاربر" }}</strong><p>{{ c.body|linebreaksbr }}</p></div>
+  {% empty %}
+    <p class="muted">هنوز نظری تأیید نشده است. اولین نفری باشید که نظر می‌دهد.</p>
+  {% endfor %}
+  {% if user.is_authenticated %}
+    <form method="post" action="{% url 'add_comment' product.slug %}" class="comment-form">{% csrf_token %}
+      <div class="field">{{ comment_form.body }}</div>
+      <button class="btn" type="submit">ثبت نظر</button>
+    </form>
+  {% else %}
+    <p><a href="{% url 'login' %}">برای ثبت نظر وارد شوید.</a></p>
+  {% endif %}
+</section>
+{% endblock %}

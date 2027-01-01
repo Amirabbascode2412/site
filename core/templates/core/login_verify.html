@@ -1,0 +1,22 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block title %}کد تأیید · {{ shop.shop_name }}{% endblock %}
+{% block content %}
+<div class="otp-card">
+  <h1>کد تأیید را وارد کنید</h1>
+  <p class="muted">کد ۶ رقمی به شماره <bdi>{{ phone }}</bdi> پیامک شد.</p>
+  <form method="post">{% csrf_token %}
+    {{ form.code }}
+    {{ form.code.errors }}
+    <button class="btn accent btn-block" type="submit">تأیید و ورود</button>
+  </form>
+  <p id="otp-timer" data-seconds="{{ remaining }}">کد تا ۲ دقیقه پس از ارسال معتبر است.</p>
+  <form method="post" action="{% url 'login' %}">{% csrf_token %}
+    <input type="hidden" name="phone" value="{{ phone }}">
+    <input type="hidden" name="next" value="{{ request.session.otp_next }}">
+    <button class="btn-small" id="otp-resend" type="submit">ارسال دوباره کد</button>
+  </form>
+  <a href="{% url 'login' %}">تغییر شماره موبایل</a>
+</div>
+<script src="{% static 'core/js/otp.js' %}" defer></script>
+{% endblock %}

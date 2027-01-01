@@ -1,0 +1,44 @@
+{% extends "admin/base_site.html" %}
+{% block breadcrumbs %}
+<div class="breadcrumbs"><a href="{% url 'admin:index' %}">خانه</a> › <a href="{% url 'admin:core_product_changelist' %}">کالاها</a> › ورود گروهی</div>
+{% endblock %}
+{% block content %}
+<div id="content-main">
+  <p>فایل اکسل یا CSV را انتخاب و «پیش‌نمایش» را بزنید. بعد از بررسی، دکمه ذخیره را بزنید. اگر حتی یک ردیف خطا داشته باشد، هیچ کالایی ذخیره نمی‌شود.</p>
+  <p><a href="{% url 'admin:core_product_template' %}">دانلود فایل نمونه اکسل</a></p>
+
+  <form method="post" enctype="multipart/form-data">{% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" name="action" value="preview" class="default">پیش‌نمایش</button>
+  </form>
+
+  {% if errors %}
+    <div class="errornote">
+      {% for error in errors %}<p>{{ error }}</p>{% endfor %}
+    </div>
+  {% endif %}
+
+  {% if items %}
+    <h2>{{ items|length }} کالا آماده ثبت است</h2>
+    <table>
+      <thead><tr><th>نام</th><th>دسته‌بندی</th><th>قیمت (تومان)</th><th>موجود</th><th>نمایش</th><th>هشتگ‌ها</th></tr></thead>
+      <tbody>
+      {% for item in items %}
+        <tr>
+          <td>{{ item.name }}</td>
+          <td>{{ item.category }}</td>
+          <td>{{ item.price }}</td>
+          <td>{{ item.in_stock|yesno:"بله,خیر" }}</td>
+          <td>{{ item.is_active|yesno:"بله,خیر" }}</td>
+          <td>{{ item.hashtags }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <form method="post" style="margin-top:16px">{% csrf_token %}
+      <p><label><input type="checkbox" name="update_prices" value="1"> به‌روزرسانی کالاهای موجود (قیمت و ستون‌های پرشده)</label></p>
+      <button type="submit" name="action" value="save" class="default">ذخیره {{ items|length }} کالا</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

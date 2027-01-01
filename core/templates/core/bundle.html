@@ -1,0 +1,19 @@
+{% extends "core/base.html" %}
+{% block title %}پکیج {{ bundle.name }} | {{ shop.shop_name }}{% endblock %}
+{% block description %}{{ bundle.description|default:bundle.name|truncatechars:155 }}{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{% url 'home' %}">خانه</a> ‹ <a href="{% url 'bundles' %}">پکیج‌ها</a></p>
+<h1 class="page-title">{{ bundle.name }}</h1>
+<section class="panel">
+  <div>{{ bundle.description|linebreaksbr }}</div>
+  <table class="table"><thead><tr><th>کالا</th><th>تعداد</th><th>قیمت واحد</th></tr></thead><tbody>
+  {% for r in bundle.items.all %}<tr><td>{% if r.product.is_active %}<a href="{% url 'product_detail' r.product.slug %}">{{ r.product.name }}</a>{% else %}{{ r.product.name }}{% endif %}</td><td>{{ r.quantity }}</td><td>{{ r.product.final_price|floatformat:"0g" }}</td></tr>{% endfor %}
+  </tbody></table>
+  <p class="price">{% if bundle.percent %}<del class="old-price">{{ bundle.full_price|floatformat:"0g" }}</del> <span class="off">{{ bundle.percent }}٪ تخفیف</span> {% endif %}{{ bundle.price|floatformat:"0g" }} تومان</p>
+  <div class="buy">
+  {% if not bundle.available %}<p class="stock no">فعلاً کامل موجود نیست</p>
+  {% elif user.is_authenticated %}<form method="post" action="{% url 'bundle_add' bundle.slug %}">{% csrf_token %}<button class="btn accent btn-block" type="submit">خرید کل پکیج</button></form>
+  {% else %}<a class="btn btn-block" href="{% url 'login' %}?next={{ request.path|urlencode }}">برای خرید وارد شوید</a>{% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "core/base.html" %}
+{% block title %}درباره فروشگاه لوازم خانگی و جهیزیه | {{ shop.shop_name }}{% endblock %}
+{% block description %}معرفی، نشانی و راه‌های تماس {{ shop.shop_name }}.{% endblock %}
+{% block content %}
+<h1 class="page-title">درباره ما</h1>
+<section class="panel"><div>{{ settings_obj.about|linebreaksbr|default:"به‌زودی" }}</div></section>
+{% if settings_obj.address or settings_obj.phone or settings_obj.instagram_url or settings_obj.telegram_url or settings_obj.whatsapp_url %}
+<section class="panel">
+  <h2>اطلاعات تماس</h2>
+  {% if settings_obj.address %}<p><strong>آدرس:</strong> {{ settings_obj.address|linebreaksbr }}</p>{% endif %}
+  {% if settings_obj.phone %}<p><strong>شماره تماس:</strong> <a href="tel:{{ settings_obj.phone }}" dir="ltr">{{ settings_obj.phone }}</a></p>{% endif %}
+  {% if settings_obj.telegram_url %}<p><strong>تلگرام:</strong> <a href="{{ settings_obj.telegram_url }}" target="_blank" rel="noopener noreferrer">پیام در تلگرام</a></p>{% endif %}
+  {% if settings_obj.whatsapp_url %}<p><strong>واتساپ:</strong> <a href="{{ settings_obj.whatsapp_url }}" target="_blank" rel="noopener noreferrer">پیام در واتساپ</a></p>{% endif %}
+  {% if settings_obj.instagram_url %}<p><strong>اینستاگرام:</strong> <a href="{{ settings_obj.instagram_url }}" target="_blank" rel="noopener noreferrer">مشاهده پیج ما</a></p>{% endif %}
+</section>
+{% endif %}
+<p><a href="{% url 'contact' %}">پیام به پشتیبانی فروشگاه</a></p>
+{% endblock %}

@@ -1,0 +1,1 @@
+{% if product.discount_percent %}<del class="old-price">{{ product.price|floatformat:"0g" }}</del> <span class="off">{{ product.discount_percent }}٪ تخفیف</span>{% if product.discount_reason %} <small class="why">{{ product.discount_reason }}</small>{% endif %}<br>{% endif %}{{ product.final_price|floatformat:"0g" }} <small>تومان</small>

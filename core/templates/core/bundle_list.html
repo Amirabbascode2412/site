@@ -1,0 +1,11 @@
+{% extends "core/base.html" %}
+{% block title %}پکیج‌ها و قیمت | {{ shop.shop_name }}{% endblock %}
+{% block description %}پکیج‌های آماده در {{ shop.shop_name }}؛ کالاها و قیمت هر پکیج.{% endblock %}
+{% block robots %}{% if not bundles %}<meta name="robots" content="noindex, follow">{% endif %}{% endblock %}
+{% block content %}
+<h1 class="page-title">پکیج‌ها</h1>
+{% for b in bundles %}
+  <section class="panel"><h2><a href="{% url 'bundle' b.slug %}">{{ b.name }}</a></h2>
+    <p>{% if b.percent %}<del class="old-price">{{ b.full_price|floatformat:"0g" }}</del> {% endif %}{{ b.price|floatformat:"0g" }} تومان</p></section>
+{% empty %}<p class="empty">هنوز پکیجی تعریف نشده است.</p>{% endfor %}
+{% endblock %}

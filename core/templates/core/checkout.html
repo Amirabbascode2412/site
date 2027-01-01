@@ -1,0 +1,43 @@
+{% extends "core/base.html" %}
+{% block title %}ثبت سفارش · {{ shop.shop_name }}{% endblock %}
+{% block content %}
+<ol class="steps"><li class="done">سبد خرید</li><li class="now">آدرس و پرداخت</li><li>فاکتور</li></ol>
+<h1 class="page-title">ثبت سفارش</h1>
+<form method="post" class="checkout">{% csrf_token %}
+  <button type="submit" class="sr-default" tabindex="-1" aria-hidden="true"></button>
+  <fieldset>
+    <legend>آدرس ارسال</legend>
+    {% for address in addresses %}
+      <label class="address-option">
+        <input type="radio" name="address" value="{{ address.pk }}" {% if address.pk|stringformat:"s" == selected or not selected and forloop.first %}checked{% endif %}>
+        <span>{{ address }}<small>کد پستی: {{ address.postal_code }}</small></span>
+      </label>
+    {% endfor %}
+    <div class="field contact-email">
+      <label for="{{ email_form.email.id_for_label }}">{{ email_form.email.label }} <span class="muted">(برای ارسال فاکتور و ارتباط فروشنده با شما)</span></label>
+      {{ email_form.email }}
+      {% for error in email_form.email.errors %}<div class="error">{{ error }}</div>{% endfor %}
+    </div>
+    <p class="add-address"><a class="btn-small" href="{% url 'complete_profile' %}">+ افزودن آدرس جدید</a></p>
+  </fieldset>
+  <aside class="summary">
+    <p><span>جمع کالاها</span><span>{{ subtotal|floatformat:"0g" }} تومان</span></p>
+    <p><span>هزینه ارسال</span><span>{% if shipping %}{{ shipping|floatformat:"0g" }} تومان{% else %}رایگان{% endif %}</span></p>
+    {% if set_names %}<p><span>تخفیف پکیج {{ set_names }}{% if code %}<br><small>کد تخفیف با پکیج جمع نمی‌شود</small>{% endif %}</span><span>{{ off|floatformat:"0g" }}− تومان</span></p>{% endif %}
+    {% if code_wins %}<p><span>تخفیف {{ code.code }}{% if code.product %} (فقط {{ code.product.name }}){% endif %}{% if code.reason %}<br><small>{{ code.reason }}</small>{% endif %}</span><span>{{ off|floatformat:"0g" }}− تومان</span></p>{% endif %}
+    <p class="code-row"><input name="code" value="{{ code.code|default:'' }}" maxlength="30" placeholder="کد تخفیف" aria-label="کد تخفیف">
+      <button class="btn-small" type="submit" name="apply_code" formnovalidate>اعمال کد</button></p>
+    <p class="total"><span>مبلغ قابل پرداخت</span><span>{{ total|floatformat:"0g" }} تومان</span></p>
+    <p class="muted">پس از پرداخت، فاکتور رسمی سفارش در حساب کاربری شما قرار می‌گیرد.</p>
+    <div class="gateways">
+      {% for gateway in gateways %}
+        <label><input type="radio" name="gateway" value="{{ gateway.key }}" {% if forloop.first %}checked{% endif %}>
+          <span>{{ gateway.title }}<small>{{ gateway.note }}</small></span></label>
+      {% endfor %}
+    </div>
+    <label class="terms"><input type="checkbox" name="accept_rules" required>
+      <span><a href="{% url 'rules' %}" target="_blank">قوانین و مقررات</a> را مطالعه کرده‌ام و قبول دارم.</span></label>
+    <button class="btn accent btn-block" type="submit">پرداخت {{ total|floatformat:"0g" }} تومان</button>
+  </aside>
+</form>
+{% endblock %}

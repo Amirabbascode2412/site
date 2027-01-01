@@ -1,0 +1,70 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block title %}خرید جهیزیه و لوازم خانگی | {{ shop.shop_name }}{% endblock %}
+{% block description %}خرید جهیزیه و لوازم خانگی از فروشگاه ندافیان یزد؛ قیمت روز، فاکتور رسمی و ارسال به سراسر کشور.{% endblock %}
+{% block head_extra %}
+<meta property="og:title" content="{{ shop.shop_name }}">
+<script type="application/ld+json">{{ store_ld }}</script>
+{% endblock %}
+{% block content %}
+<section class="hero hero-home" aria-labelledby="home-title">
+  <div class="hero-copy">
+    <span class="hero-eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> انتخابی مطمئن برای خانه شما</span>
+    <h1 id="home-title">خانه‌ات را با <span>ندافیان</span> کامل کن</h1>
+    <p>{{ shop.about|truncatechars:220|default:"از لوازم آشپزخانه و جهیزیه تا وسایل روزمره خانه؛ انتخاب‌هایت را راحت‌تر پیدا کن و با اطمینان خرید کن." }}</p>
+    <div class="hero-actions">
+      <a class="btn accent hero-primary" href="#latest-products">مشاهده محصولات <span aria-hidden="true">←</span></a>
+      {% if shop.show_bundles %}<a class="btn btn-ghost" href="{% url 'bundles' %}">دیدن پکیج‌ها</a>{% else %}<a class="btn btn-ghost" href="#categories">دسته‌بندی کالاها</a>{% endif %}
+    </div>
+    <div class="hero-note"><span class="hero-note-icon" aria-hidden="true">✦</span> از انتخاب تا خرید، همراه شما هستیم</div>
+  </div>
+  <div class="hero-visual" aria-hidden="true">
+    <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
+    <div class="hero-art">{% include "core/logo_inline.svg" %}</div>
+    <span class="hero-float float-top">خانه‌ای برای زندگی</span>
+    <span class="hero-float float-bottom">NADAFIAN</span>
+  </div>
+  <a class="hero-scroll" href="#categories" aria-label="رفتن به دسته‌بندی‌ها"><span></span></a>
+</section>
+
+<section class="features" aria-label="مزایای خرید">
+  <h2 class="sr-only">مزایای خرید از ما</h2>
+  <div class="feature"><div class="ico">🚚</div><h3>ارسال به سراسر کشور</h3><p>ارسال سریع با بسته‌بندی ایمن</p></div>
+  <div class="feature"><div class="ico">🔒</div><h3>پرداخت امن</h3><p>پرداخت آنلاین با درگاه معتبر</p></div>
+  <div class="feature"><div class="ico">🧾</div><h3>فاکتور رسمی</h3><p>فاکتور هر سفارش در حساب شما</p></div>
+  <div class="feature"><div class="ico">💬</div><h3>پشتیبانی</h3><p>پاسخگویی برای سؤالات شما</p></div>
+</section>
+
+<section id="categories" class="home-section">
+  <div class="section-title section-heading">
+    <div><span class="section-kicker">از کجا شروع کنیم؟</span><h2>دسته‌بندی‌های فروشگاه</h2><p>سریع‌تر به چیزی که دنبالش هستی برس.</p></div>
+    <span class="section-side-mark" aria-hidden="true">01</span>
+  </div>
+  <div class="categories">
+    {% for category in categories %}
+      <a class="cat-card" href="{% url 'category' category.slug %}">
+        <span class="cat-icon" aria-hidden="true"><svg class="cat-bg" viewBox="0 0 10 10" preserveAspectRatio="none"><rect width="10" height="10" fill="{{ category.color }}"/></svg>{% if category.icon %}<img src="{{ category.icon.url }}" alt="دسته {{ category.name }}" loading="lazy">{% else %}<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z"/></svg>{% endif %}</span>
+        {{ category.name }}
+      </a>
+    {% empty %}
+      <p class="empty">هنوز دسته‌بندی‌ای ثبت نشده است.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section id="latest-products" class="home-section products-section">
+  <div class="section-title section-heading">
+    <div><span class="section-kicker">تازه‌های فروشگاه</span><h2>جدیدترین کالاها</h2><p>محصولات تازه اضافه‌شده را اینجا ببین.</p></div>
+    <span class="section-side-mark" aria-hidden="true">02</span>
+  </div>
+  <div class="grid">
+    {% for product in products %}{% include "core/_product_card.html" %}{% empty %}<p class="empty">به‌زودی کالاهای جدید اضافه می‌شود.</p>{% endfor %}
+  </div>
+</section>
+
+<section class="home-contact-band" aria-label="نیاز به راهنمایی دارید؟">
+  <div class="contact-band-symbol" aria-hidden="true">✦</div>
+  <div><span>هنوز سوالی داری؟</span><h2>برای یک انتخاب بهتر، با ما در ارتباط باش.</h2><p>اگر درباره محصولات یا روند خرید سوالی داری، تیم ندافیان آماده راهنمایی است.</p></div>
+  <a class="btn contact-band-btn" href="{% url 'contact' %}">ارتباط با پشتیبانی <span aria-hidden="true">←</span></a>
+</section>
+{% endblock %}
